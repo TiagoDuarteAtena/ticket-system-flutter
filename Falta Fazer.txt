@@ -1,6 +1,10 @@
-// TODO 
+// TODO
+erro ao carregar a imagem no flutter(pode ser erro de conexao visto que se nao for pelo emulador da sempre)
 
-eliminar Ticket
+// TODO 
+integrar google maps ou google maps/here/mapbox
+
+
 
 
 

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ticket_system/components/camara.dart';
+import 'package:ticket_system/components/image_perfil.dart';
 import 'package:ticket_system/components/menu_user.dart';
 import 'package:ticket_system/pages/users/edit_user.dart';
 import 'package:ticket_system/utils/auth_service.dart';
@@ -137,7 +139,7 @@ class _ShowUserPageState extends State<ShowUserPage> {
             } else if (snapshot.hasError) {
               return Center(child: Text('Erro: ${snapshot.error}'));
             } else if (!snapshot.hasData) {
-              return const Center(child: Text('Usuário não encontrado.'));
+              return const Center(child: Text('User not found.'));
             }
 
             final user = snapshot.data!;
@@ -148,6 +150,19 @@ class _ShowUserPageState extends State<ShowUserPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (user.photo?.isNotEmpty ?? false)
+                      Center(
+                        child: ClipOval(
+                          child: NetworkImageFromApi(
+                            imageUrl: user.photo!,
+                            width: 150,
+                            height: 150,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      )
+                    else
+                      Center(child: Icon(Icons.person, size: 150)),
                     Text(
                       user.name,
                       style: TextStyle(
@@ -198,6 +213,15 @@ class _ShowUserPageState extends State<ShowUserPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton.icon(
+                        onPressed: () =>
+                            _showDeleteConfirmation(context, widget.userId),
+                        icon: const Icon(Icons.delete),
+                        label: const Text('Delete User'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                        ),
+                      ),
+                      ElevatedButton.icon(
                         onPressed: () async {
                           final result = await Navigator.push(
                             context,
@@ -219,12 +243,24 @@ class _ShowUserPageState extends State<ShowUserPage> {
                       ),
 
                       ElevatedButton.icon(
-                        onPressed: () =>
-                            _showDeleteConfirmation(context, widget.userId),
-                        icon: const Icon(Icons.delete),
-                        label: const Text('Delete User'),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CameraButton(
+                                uploadEndpoint:
+                                    'http://10.0.2.2:8001/api/users/${user.id}/photo',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.camera_alt),
+                        label: const Text('Câmara'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ],

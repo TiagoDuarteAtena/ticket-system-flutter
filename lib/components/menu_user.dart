@@ -99,7 +99,7 @@ class _MyCascadingMenuState extends State<MyCascadingMenu> {
             ],
           ),
         ),
-        // Para todos
+
         MenuItemButton(
           onPressed: () {
             AuthService.logout();
